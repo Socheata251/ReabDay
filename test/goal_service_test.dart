@@ -1,7 +1,7 @@
 import 'package:test/test.dart';
 
-import 'package:your_app_name/service/goal_service.dart';
-import 'package:your_app_name/service/task_service.dart';
+import 'package:reabday/service/goal_service.dart';
+import 'package:reabday/service/task_service.dart';
 
 void main() {
   final now = DateTime(2026, 11, 16, 10, 0);

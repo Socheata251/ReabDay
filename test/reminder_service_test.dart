@@ -1,6 +1,6 @@
 import 'package:test/test.dart';
 
-import 'package:reabday/service/goal_service.dart';
+import 'package:reabday/service/reminder_service.dart';
 
 void main() {
   late ReminderService reminderService;
