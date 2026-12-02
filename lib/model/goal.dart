@@ -9,6 +9,7 @@ class Goal {
   Category category;
   final DateTime createdAt;
   final List<Task> tasks = [];
+
   Goal({
     required this.id,
     required this.title,
@@ -19,20 +20,20 @@ class Goal {
 
   int get totalTasks => tasks.length;
 
-  
-int get doneTasks {
-  int count =0;
-  for (final task in tasks){
-    if (task.isDone){
-      count++;
+  int get doneTasks {
+    int count = 0;
+    for (final task in tasks) {
+      if (task.isDone) {
+        count++;
+      }
     }
+    return count;
   }
-  return count;
-}
-int get percent{
-  if (totalTasks ==0){
-    return 0;
+
+  int get percent {
+    if (totalTasks == 0) {
+      return 0;
+    }
+    return ((doneTasks / totalTasks) * 100).round();
   }
-  return ((doneTasks / totalTasks) *100).round();
-}
 }
