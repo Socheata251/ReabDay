@@ -39,7 +39,7 @@ class Task {
       return "No deadline";
     }
 
-    if (deadline!.isBefore(now)) {
+    if (isLate(now)) {
       return 'late';
     }
     int days = deadline!.difference(now).inDays;
