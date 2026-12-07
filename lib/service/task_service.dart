@@ -22,7 +22,25 @@ class TaskService {
     return all;
   }
 
-  List<Task> getAllTasks() => tasks;
+ List <Task> getUrgentTasks(){
+  List <Task> urgent = [];
+  for (var task in tasks) {
+    if (task.isDone == false && task.deadline !=null) {
+      urgent.add(task);
+    }
+  }
+
+  for (int i = 0; i < urgent.length; i++) {
+    for (int j = i; j < urgent.length; j++) {
+      if (urgent[j].deadline!.isBefore(urgent[i].deadline!)) {
+        var tmp = urgent[i];
+        urgent[i] =urgent[j];
+        urgent [j] = tmp;
+      }
+    }
+  }
+  return urgent;
+ }
 
   Task createTask({required String goalId,required String title,DateTime? deadline,Priority priority = Priority.low,
   }) {
@@ -36,7 +54,7 @@ class TaskService {
     final task = Task(
       id: 't${nextId++}',
       goalId: goalId,
-      title: title,
+      title: title.trim(),
       deadline: deadline,
       priority: priority,
     );
@@ -83,7 +101,7 @@ class TaskService {
       if (title.trim().isEmpty) {
         throw Exception('Task title cannot be empty');
       }
-      task.title = title;
+      task.title = title.trim();
     }
     if (priority != null) {
       task.priority = priority;
