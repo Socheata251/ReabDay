@@ -1,11 +1,14 @@
 enum Priority { high, medium, low }
 
+enum Repeat { none, daily, weekly }
+
 class Task {
   final String id;
   final String goalId;
   String title;
   DateTime? deadline;
   Priority priority;
+  Repeat repeat;
   bool isDone;
   String? reminderId;
 
@@ -15,6 +18,7 @@ class Task {
     required this.title,
     this.deadline,
     this.priority = Priority.low,
+    this.repeat = Repeat.none,
     this.isDone = false,
     this.reminderId,
   });

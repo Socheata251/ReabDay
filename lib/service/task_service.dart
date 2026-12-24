@@ -42,28 +42,35 @@ class TaskService {
   return urgent;
  }
 
-  Task createTask({required String goalId,required String title,DateTime? deadline,Priority priority = Priority.low,
+  Task createTask({
+    required String goalId,
+    required String title,
+    DateTime? deadline,
+    Priority priority = Priority.low,
+    Repeat repeat = Repeat.none,
   }) {
-   
     if (title.trim().isEmpty) {
       throw Exception('Task title cannot be empty');
     }
-    
+
     final goal = goalService.getGoal(goalId);
-    
+
     final task = Task(
       id: 't${nextId++}',
       goalId: goalId,
       title: title.trim(),
       deadline: deadline,
       priority: priority,
+      repeat: repeat,
     );
     if (deadline != null && reminderService != null) {
-     
-      final reminder = reminderService!.createReminder(taskId: task.id,time: deadline,);
+      final reminder = reminderService!.createReminder(
+        taskId: task.id,
+        time: deadline,
+      );
       task.reminderId = reminder.id;
     }
-  
+
     goal.tasks.add(task);
     return task;
   }
@@ -90,10 +97,12 @@ class TaskService {
     return goal.tasks;
   }
 
-  Task updateTask({required String taskId,
+  Task updateTask({
+    required String taskId,
     String? title,
     DateTime? deadline,
     Priority? priority,
+    Repeat? repeat,
     bool clearDeadline = false,
   }) {
     final task = getTask(taskId);
@@ -106,68 +115,71 @@ class TaskService {
     if (priority != null) {
       task.priority = priority;
     }
+    if (repeat != null) {
+      task.repeat = repeat;
+    }
     if (clearDeadline) {
       task.deadline = null;
-
-      if (reminderService != null && task.reminderId != null) {
-
-        reminderService!.deleteReminder(task.reminderId!);
+      if (reminderService != null) {
+        reminderService!.deleteReminderByTaskId(task.id);
         task.reminderId = null;
       }
     } else if (deadline != null) {
-
       task.deadline = deadline;
-
       if (reminderService != null && !task.isDone) {
-
-        if (task.reminderId != null) {
-          reminderService!.updateReminder(task.reminderId!, deadline);
-
-        } else {
-
-          final reminder = reminderService!.createReminder(
-            taskId: task.id,
-            time: deadline,
-          );
-          task.reminderId = reminder.id;
-        }
-      }
-    }
-    return task;
-  }
-
-  Task toggleTaskDone(String taskId) {
-
-    final task = getTask(taskId);
-
-    task.toggleDone();
-
-    if (reminderService != null) {
-      
-    if (task.isDone && task.reminderId != null) {
-
-        reminderService!.deleteReminder(task.reminderId!);
-        
-        task.reminderId = null;
-
-  } else if (!task.isDone && task.deadline != null) {
-
-   final reminder = reminderService!.createReminder(taskId: task.id,time: task.deadline!,);
-        
+        reminderService!.deleteReminderByTaskId(task.id);
+        final reminder = reminderService!.createReminder(
+          taskId: task.id,
+          time: deadline,
+        );
         task.reminderId = reminder.id;
       }
     }
     return task;
   }
 
-  void deleteTask(String taskId) {
+  Task toggleTaskDone(String taskId) {
+    final task = getTask(taskId);
+    task.toggleDone();
 
+    if (reminderService != null) {
+      if (task.isDone) {
+        reminderService!.deleteReminderByTaskId(task.id);
+        task.reminderId = null;
+      } else if (task.deadline != null) {
+        final reminder = reminderService!.createReminder(
+          taskId: task.id,
+          time: task.deadline!,
+        );
+        task.reminderId = reminder.id;
+      }
+    }
+
+    if (task.isDone && task.repeat != Repeat.none && task.deadline != null) {
+      DateTime nextDeadline;
+      if (task.repeat == Repeat.daily) {
+        nextDeadline = task.deadline!.add(Duration(days: 1));
+      } else {
+        nextDeadline = task.deadline!.add(Duration(days: 7));
+      }
+      createTask(
+        goalId: task.goalId,
+        title: task.title,
+        deadline: nextDeadline,
+        priority: task.priority,
+        repeat: task.repeat,
+      );
+    }
+
+    return task;
+  }
+
+  void deleteTask(String taskId) {
     final task = getTask(taskId);
     final goal = goalService.getGoal(task.goalId);
 
- if (reminderService != null && task.reminderId != null) {
-
-      reminderService!.deleteReminder(task.reminderId!);
+    if (reminderService != null) {
+      reminderService!.deleteReminderByTaskId(task.id);
       task.reminderId = null;
     }
     goal.tasks.remove(task);
