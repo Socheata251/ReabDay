@@ -8,6 +8,7 @@ class Goal {
   String note;
   Category category;
   final DateTime createdAt;
+  DateTime? deadline;
   final List<Task> tasks = [];
 
   Goal({
@@ -16,6 +17,7 @@ class Goal {
     this.note = '',
     this.category = Category.study,
     required this.createdAt,
+    this.deadline,
   });
 
   int get totalTasks => tasks.length;
