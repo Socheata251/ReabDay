@@ -9,7 +9,25 @@ class GoalService {
 
   List<Goal> get goals => List.unmodifiable(_goals);
 
-  // Business rule: a goal needs a title.
+  Goal updateGoal(
+    String goalId, {
+    String? title,
+    String? note,
+    Category? category,
+  }){
+    final goal = getGoal(goalId);
+    if (title != null) {
+      if (title.trim().isEmpty) {
+        throw ArgumentError('Goal title cannot be empty');
+      }
+      goal.title = title.trim();
+    }
+    if (note != null) goal.note = note;
+    if (category != null) goal.category = category;
+    return goal;
+  }
+
+
   Goal createGoal({
     required String title,
     String note = '',
@@ -36,14 +54,13 @@ class GoalService {
     );
   }
 
-  // Deleting a goal also deletes all its tasks (and their reminders).
+
   void deleteGoal(String goalId) {
     final goal = getGoal(goalId);
     goal.tasks.clear();
     _goals.remove(goal);
   }
 
-  // Example: "3 / 5 (60%)"
   String progressText(String goalId) {
     final goal = getGoal(goalId);
     return '${goal.doneTasks} / ${goal.totalTasks} (${goal.percent}%)';
