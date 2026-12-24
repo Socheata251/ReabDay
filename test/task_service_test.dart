@@ -143,4 +143,61 @@ void main() {
     expect(taskService.tasks.isEmpty, true);
     expect(reminderService.reminders.isEmpty, true);
   });
+
+  test('NORMAL: daily repeat creates next task one day later', () {
+    final goalService = GoalService();
+    final taskService = TaskService(goalService);
+    final goal = goalService.createGoal(title: 'Get Fit');
+    final deadline = DateTime(2026, 12, 1, 8, 0);
+
+    final task = taskService.createTask(
+      goalId: goal.id,
+      title: 'Run 3 km',
+      deadline: deadline,
+      repeat: Repeat.daily,
+    );
+
+    taskService.toggleTaskDone(task.id);
+
+    expect(taskService.tasks.length, 2);
+    expect(taskService.tasks[1].title, 'Run 3 km');
+    expect(taskService.tasks[1].isDone, false);
+    expect(taskService.tasks[1].deadline, DateTime(2026, 12, 2, 8, 0));
+  });
+
+  test('NORMAL: weekly repeat creates next task seven days later', () {
+    final goalService = GoalService();
+    final taskService = TaskService(goalService);
+    final goal = goalService.createGoal(title: 'Study Flutter');
+    final deadline = DateTime(2026, 12, 1, 10, 0);
+
+    final task = taskService.createTask(
+      goalId: goal.id,
+      title: 'Weekly Review',
+      deadline: deadline,
+      repeat: Repeat.weekly,
+    );
+
+    taskService.toggleTaskDone(task.id);
+
+    expect(taskService.tasks.length, 2);
+    expect(taskService.tasks[1].deadline, DateTime(2026, 12, 8, 10, 0));
+  });
+
+  test('NORMAL: non-repeating task does not create a new task when done', () {
+    final goalService = GoalService();
+    final taskService = TaskService(goalService);
+    final goal = goalService.createGoal(title: 'Study Flutter');
+
+    final task = taskService.createTask(
+      goalId: goal.id,
+      title: 'Submit Quiz',
+      deadline: DateTime(2026, 12, 1, 10, 0),
+      repeat: Repeat.none,
+    );
+
+    taskService.toggleTaskDone(task.id);
+
+    expect(taskService.tasks.length, 1);
+  });
 }
