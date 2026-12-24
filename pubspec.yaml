@@ -1,8 +1,19 @@
 name: ReabDay
-description: My Dart project
+description: Goal planner with reminders
 
 environment:
   sdk: ^3.13.4
 
+dependencies:
+  flutter:
+    sdk: flutter
+
 dev_dependencies:
-  test: ^1.25.0
+  flutter_test:
+    sdk: flutter
+  test: any
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
