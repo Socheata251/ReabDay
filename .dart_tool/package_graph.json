@@ -464,11 +464,6 @@
       "dependencies": []
     },
     {
-      "name": "mime",
-      "version": "2.1.0",
-      "dependencies": []
-    },
-    {
       "name": "http_parser",
       "version": "4.1.3",
       "dependencies": [
@@ -486,13 +481,9 @@
       ]
     },
     {
-      "name": "cli_util",
-      "version": "0.6.2",
-      "dependencies": [
-        "ffi",
-        "meta",
-        "path"
-      ]
+      "name": "mime",
+      "version": "2.1.0",
+      "dependencies": []
     },
     {
       "name": "cli_config",
@@ -503,11 +494,20 @@
       ]
     },
     {
-      "name": "watcher",
-      "version": "1.2.1",
+      "name": "cli_util",
+      "version": "0.6.2",
       "dependencies": [
-        "async",
+        "ffi",
+        "meta",
         "path"
+      ]
+    },
+    {
+      "name": "_fe_analyzer_shared",
+      "version": "112.0.0",
+      "dependencies": [
+        "meta",
+        "yaml"
       ]
     },
     {
@@ -518,11 +518,11 @@
       ]
     },
     {
-      "name": "_fe_analyzer_shared",
-      "version": "112.0.0",
+      "name": "watcher",
+      "version": "1.2.1",
       "dependencies": [
-        "meta",
-        "yaml"
+        "async",
+        "path"
       ]
     },
     {
