@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../model/goal.dart';
 import '../../service/goal_service.dart';
 import '../../service/task_service.dart';
-import '../widgets/grid_card.dart';
+import 'goal_detail_screen.dart';
 import 'goal_form_screen.dart';
 
 class GoalsScreen extends StatefulWidget {
@@ -14,31 +15,100 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
-  Future<void> openForm([String? goalId]) async {
-    final goal = goalId == null ? null : widget.goals.getGoal(goalId);
+  Future<void> openForm() async {
     await Navigator.push(context,
-        MaterialPageRoute(builder: (_) => GoalFormScreen(goals: widget.goals, goal: goal)));
-    setState(() {}); // refresh the grid
+        MaterialPageRoute(builder: (_) => GoalFormScreen(goals: widget.goals)));
+    setState(() {});
+  }
+
+  Future<void> openDetail(Goal goal) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) =>
+        GoalDetailScreen(goal: goal, goals: widget.goals, tasks: widget.tasks)));
+    setState(() {});
+  }
+
+  Widget goalCard(Goal goal) {
+    return Card(
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: Color(0xFFF8D0DC)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => openDetail(goal),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      goal.title,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFCE4EC),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      goal.category.name.toUpperCase(),
+                      style: const TextStyle(fontSize: 11, color: Color(0xFFAD1457)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text('${goal.doneTasks} / ${goal.totalTasks} tasks done'),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: LinearProgressIndicator(
+                      value: goal.percent / 100,
+                      minHeight: 8,
+                      borderRadius: BorderRadius.circular(8),
+                      color: const Color(0xFFF48FB1),
+                      backgroundColor: const Color(0xFFFCE4EC),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text('${goal.percent}%'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Goals')),
-      body: GridView.count(
-        crossAxisCount: 2,
-        padding: const EdgeInsets.all(16),
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
-        children: [
-          for (final goal in widget.goals.goals)
-            GridCard(goal: goal, onTap: () => openForm(goal.id)),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFCE4EC),
+        foregroundColor: const Color(0xFFAD1457),
+        title: const Text('My Goals', style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: [
+          IconButton(onPressed: openForm, icon: const Icon(Icons.add)),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: openForm,
-        child: const Icon(Icons.add),
-      ),
+      body: widget.goals.goals.isEmpty
+          ? const Center(child: Text('No goals yet. Tap + to add one.'))
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                for (final goal in widget.goals.goals) goalCard(goal),
+              ],
+            ),
     );
   }
 }
