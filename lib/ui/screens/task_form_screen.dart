@@ -7,12 +7,15 @@ class TaskFormScreen extends StatefulWidget {
   final GoalService goals;
   final TaskService tasks;
   final Task? existingTask;
+  
+  final String? goalId;
 
   const TaskFormScreen({
     super.key,
     required this.goals,
     required this.tasks,
     this.existingTask,
+    this.goalId,
   });
 
   @override
@@ -40,7 +43,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       selectedDeadline = widget.existingTask!.deadline;
       
     } else {
-      selectedGoalId = widget.goals.goals.first.id;
+            selectedGoalId = widget.goalId ?? widget.goals.goals.first.id;
     }
   }
 
