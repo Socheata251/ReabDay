@@ -20,7 +20,7 @@ class ReminderScreen extends StatefulWidget {
 }
 
 class _ReminderScreenState extends State<ReminderScreen> {
-  // a reminder only keeps an id, so we look up the name
+ 
   String titleOf(String id) {
     for (final goal in widget.goals.goals) {
       if (goal.id == id) return goal.title;
@@ -33,7 +33,7 @@ class _ReminderScreenState extends State<ReminderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // copy the list first, because the original cannot be sorted
+ 
     final list = [...widget.reminders.reminders];
     list.sort((a, b) => a.time.compareTo(b.time));
 
