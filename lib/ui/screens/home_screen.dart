@@ -23,25 +23,40 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedFilter = 'All';
 
   List<Task> getFilteredTasks(DateTime now) {
+    final urgentTasks = widget.tasks.getUrgentTasks();
     List<Task> result = [];
 
-    for (final task in widget.tasks.tasks) {
-      
-      if (selectedFilter == 'All') {
+    if (selectedFilter == 'All') {
+      for (final task in urgentTasks) {
         result.add(task);
-      } else if (selectedFilter == 'Late') {
+      }
+      for (final task in widget.tasks.tasks) {
+        if (!task.isDone && task.deadline == null) {
+          result.add(task);
+        }
+      }
+      for (final task in widget.tasks.tasks) {
+        if (task.isDone) {
+          result.add(task);
+        }
+      }
+      return result;
+    }
+
+    for (final task in urgentTasks) {
+      if (selectedFilter == 'Late') {
         if (task.isLate(now)) {
           result.add(task);
         }
       } else if (selectedFilter == 'Today') {
-        if (!task.isDone && task.deadline != null && !task.isLate(now)) {
+        if (!task.isLate(now)) {
           int hoursLeft = task.deadline!.difference(now).inHours;
           if (hoursLeft < 24) {
             result.add(task);
           }
         }
       } else if (selectedFilter == 'Later') {
-        if (!task.isDone && task.deadline != null && !task.isLate(now)) {
+        if (!task.isLate(now)) {
           int hoursLeft = task.deadline!.difference(now).inHours;
           if (hoursLeft >= 24) {
             result.add(task);

@@ -3,7 +3,6 @@ import '../../model/goal.dart';
 import '../../model/task.dart';
 import '../../service/goal_service.dart';
 import '../../service/task_service.dart';
-import '../widgets/task_alerts.dart';
 import '../widgets/task_grid.dart';
 import 'goal_form_screen.dart';
 import 'task_form_screen.dart';
@@ -127,8 +126,10 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                   tasks: sortedTasks(),
                   now: DateTime.now(),
                   getGoalName: (_) => goal.title,
-                  onToggleDone: (task) =>
-                      toggleTaskWithUndo(context, widget.tasks, task, refresh),
+                  onToggleDone: (task) {
+                    task.isDone = !task.isDone;
+                    refresh();
+                  },
                   onTapTask: openTaskForm,
                 ),
               ),
