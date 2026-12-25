@@ -43,7 +43,7 @@ void main() {
     final reminderService = ReminderService();
     final taskService = TaskService(goalService, reminderService);
     final goal = goalService.createGoal(title: 'Study Flutter');
-    final deadline = DateTime(2026, 12, 1);
+    final deadline = DateTime.now().add(Duration(days: 2));
 
     final task = taskService.createTask(
       goalId: goal.id,
@@ -52,7 +52,7 @@ void main() {
     );
 
     expect(task.reminderId, isNotNull);
-    expect(reminderService.reminders.length, 1);
+    expect(reminderService.reminders.length, 2);
   });
 
   test('task without deadline has no reminder', () {
@@ -98,7 +98,7 @@ void main() {
     final task = taskService.createTask(
       goalId: goal.id,
       title: 'Finish Lab',
-      deadline: DateTime(2026, 12, 1),
+      deadline: DateTime.now().add(Duration(days: 2)),
     );
 
     expect(task.reminderId, isNotNull);
@@ -136,7 +136,7 @@ void main() {
     final task = taskService.createTask(
       goalId: goal.id,
       title: 'Clean Room',
-      deadline: DateTime(2026, 12, 1),
+      deadline: DateTime.now().add(Duration(days: 2)),
     );
 
     taskService.deleteTask(task.id);

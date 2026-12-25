@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../model/task.dart';
-import '../theme/app_theme.dart';
 
 class TaskGrid extends StatelessWidget {
   final List<Task> tasks;
@@ -74,28 +73,28 @@ class TaskGrid extends StatelessWidget {
 
   Color getBadgeBgColor(String status) {
     if (status == 'LATE') {
-      return AppColors.lateBg;
+      return const Color(0xFFFFE4E6);
     }
     if (status == 'TODAY') {
-      return AppColors.todayBg;
+      return const Color(0xFFFFF0DB);
     }
     if (status == 'LATER') {
-      return AppColors.laterBg;
+      return const Color(0xFFE8F5E9);
     }
-    return AppColors.lightPink;
+    return const Color(0xFFFCE4EC);
   }
 
   Color getBadgeTextColor(String status) {
     if (status == 'LATE') {
-      return AppColors.lateText;
+      return const Color(0xFFD32F2F);
     }
     if (status == 'TODAY') {
-      return AppColors.todayText;
+      return const Color(0xFFE65100);
     }
     if (status == 'LATER') {
-      return AppColors.laterText;
+      return const Color(0xFF2E7D32);
     }
-    return AppColors.darkPink;
+    return const Color(0xFFAD1457);
   }
 
   String buildSubtitle(Task task) {
@@ -141,7 +140,7 @@ class TaskGrid extends StatelessWidget {
 
         Color cardColor = Colors.white;
         if (task.isDone) {
-          cardColor = AppColors.lightPink;
+          cardColor = const Color(0xFFFCE4EC);
         }
 
         return GestureDetector(
@@ -156,18 +155,18 @@ class TaskGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: cardColor,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.borderPink),
+              border: Border.all(color: const Color(0xFFF8D0DC)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Checkbox(
                   value: task.isDone,
-                  activeColor: AppColors.softPink,
+                  activeColor: const Color(0xFFF48FB1),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
-                  side: const BorderSide(color: AppColors.softPink, width: 1.5),
+                  side: const BorderSide(color: Color(0xFFF48FB1), width: 1.5),
                   onChanged: (value) {
                     onToggleDone(task);
                   },
@@ -183,7 +182,7 @@ class TaskGrid extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: const BoxDecoration(
-                              color: AppColors.softPink,
+                              color: Color(0xFFF48FB1),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -209,7 +208,7 @@ class TaskGrid extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                           color: task.isDone
                               ? Colors.grey
-                              : AppColors.textDark,
+                              : const Color(0xFF3A2029),
                           decoration:
                               task.isDone ? TextDecoration.lineThrough : null,
                         ),

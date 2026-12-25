@@ -23,7 +23,7 @@ class Task {
     this.reminderId,
   });
 
-  bool get hasDeadline => deadline != null;
+
 
   void toggleDone() {
     isDone = !isDone;
