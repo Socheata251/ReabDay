@@ -16,6 +16,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late Category category = widget.goal?.category ?? Category.study;
   late DateTime? deadline = widget.goal?.deadline;
   String? error;
+  String? deadlineError;
 
   String formatDeadline(DateTime date) {
     const months = [
@@ -52,6 +53,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: initialTime,
+      initialEntryMode: TimePickerEntryMode.inputOnly,
     );
     if (pickedTime == null || !mounted) return;
 
@@ -64,13 +66,14 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
 
     if (combined.isBefore(DateTime.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Goal deadline cannot be before now')),
-      );
+      setState(() => deadlineError = 'Goal deadline cannot be before now');
       return;
     }
 
-    setState(() => deadline = combined);
+    setState(() {
+      deadline = combined;
+      deadlineError = null;
+    });
   }
 
   @override
@@ -81,14 +84,21 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   }
 
   void save() {
+    String? nextTitleError;
+    String? nextDeadlineError;
+
     if (title.text.trim().isEmpty) {
-      setState(() => error = 'Title cannot be empty');
-      return;
+      nextTitleError = 'Title cannot be empty';
     }
     if (deadline != null && deadline!.isBefore(DateTime.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Goal deadline cannot be before now')),
-      );
+      nextDeadlineError = 'Goal deadline cannot be before now';
+    }
+
+    if (nextTitleError != null || nextDeadlineError != null) {
+      setState(() {
+        error = nextTitleError;
+        deadlineError = nextDeadlineError;
+      });
       return;
     }
     if (widget.goal == null) {
@@ -119,13 +129,37 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.goal == null ? 'Add Goal' : 'Edit Goal')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        TextField(controller: title, decoration: InputDecoration(labelText: 'Title', errorText: error)),
+        TextField(
+          controller: title,
+          onChanged: (_) {
+            if (error != null) setState(() => error = null);
+          },
+          decoration: InputDecoration(
+            labelText: 'Title',
+            errorText: error,
+            errorStyle: const TextStyle(color: Colors.red),
+          ),
+        ),
         TextField(controller: note, decoration: const InputDecoration(labelText: 'Note (optional)')),
         ListTile(
           title: Text(deadline == null ? 'Goal deadline (optional)' : formatDeadline(deadline!)),
           onTap: pickDeadline,
-          trailing: IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => deadline = null)),
+          trailing: IconButton(
+            icon: const Icon(Icons.clear),
+            onPressed: () => setState(() {
+              deadline = null;
+              deadlineError = null;
+            }),
+          ),
         ),
+        if (deadlineError != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 8),
+            child: Text(
+              deadlineError!,
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          ),
         SegmentedButton<Category>(
           segments: [for (final c in Category.values) ButtonSegment(value: c, label: Text(c.name))],
           selected: {category},

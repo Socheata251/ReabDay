@@ -117,8 +117,6 @@ class _GoalDetailScreenState extends State<GoalDetailScreen> {
                 ),
               )
             else ...[
-              Text(widget.goals.suggestion(goal.id)),
-              const SizedBox(height: 12),
               const Text('Tasks', style: TextStyle(fontSize: 18)),
               const SizedBox(height: 8),
               Expanded(

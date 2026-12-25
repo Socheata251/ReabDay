@@ -30,6 +30,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   Priority selectedPriority = Priority.low;
   Repeat selectedRepeat = Repeat.none;
   DateTime? selectedDeadline;
+  String? titleError;
+  String? deadlineError;
 
   @override
   void initState() {
@@ -101,11 +103,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final goalDeadline = selectedGoal?.deadline;
 
     if (goalDeadline != null && goalDeadline.isBefore(now)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The selected goal deadline has already passed'),
-        ),
-      );
+      setState(() {
+        deadlineError = 'The selected goal deadline has already passed';
+      });
       return;
     }
 
@@ -136,6 +136,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     final pickedTime = await showTimePicker(
       context: context,
       initialTime: initialTime,
+      initialEntryMode: TimePickerEntryMode.inputOnly,
     );
     if (pickedTime == null || !mounted) return;
 
@@ -148,54 +149,49 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     );
 
     if (combined.isBefore(DateTime.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Task deadline cannot be before now')),
-      );
+      setState(() {
+        deadlineError = 'Task deadline cannot be before now';
+      });
       return;
     }
 
     if (goalDeadline != null && combined.isAfter(goalDeadline)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})',
-          ),
-        ),
-      );
+      setState(() {
+        deadlineError =
+            'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})';
+      });
       return;
     }
 
     setState(() {
       selectedDeadline = combined;
+      deadlineError = null;
     });
   }
 
   void saveTask() {
-    if (titleController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Task title cannot be empty')),
-      );
-      return;
-    }
+    String? nextTitleError;
+    String? nextDeadlineError;
 
-    if (selectedDeadline != null && selectedDeadline!.isBefore(DateTime.now())) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Task deadline cannot be before now')),
-      );
-      return;
+    if (titleController.text.trim().isEmpty) {
+      nextTitleError = 'Task title cannot be empty';
     }
 
     final goalDeadline = selectedGoal?.deadline;
-    if (selectedDeadline != null &&
+    if (selectedDeadline != null && selectedDeadline!.isBefore(DateTime.now())) {
+      nextDeadlineError = 'Task deadline cannot be before now';
+    } else if (selectedDeadline != null &&
         goalDeadline != null &&
         selectedDeadline!.isAfter(goalDeadline)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})',
-          ),
-        ),
-      );
+      nextDeadlineError =
+          'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})';
+    }
+
+    if (nextTitleError != null || nextDeadlineError != null) {
+      setState(() {
+        titleError = nextTitleError;
+        deadlineError = nextDeadlineError;
+      });
       return;
     }
 
@@ -289,8 +285,17 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
           children: [
             TextField(
               controller: titleController,
+              onChanged: (_) {
+                if (titleError != null) {
+                  setState(() {
+                    titleError = null;
+                  });
+                }
+              },
               decoration: InputDecoration(
                 labelText: 'Task Title',
+                errorText: titleError,
+                errorStyle: const TextStyle(color: Colors.red),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -316,6 +321,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                       if (value != null) {
                         setState(() {
                           selectedGoalId = value;
+                          deadlineError = null;
                         });
                       }
                     },
@@ -367,7 +373,11 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: const Color(0xFFAD1457),
-                      side: const BorderSide(color: Color(0xFFF48FB1)),
+                      side: BorderSide(
+                        color: deadlineError != null
+                            ? Colors.red
+                            : const Color(0xFFF48FB1),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -385,12 +395,23 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                     onPressed: () {
                       setState(() {
                         selectedDeadline = null;
+                        deadlineError = null;
                       });
                     },
                   ),
                 ],
               ],
             ),
+            if (deadlineError != null) ...[
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 12),
+                child: Text(
+                  deadlineError!,
+                  style: const TextStyle(color: Colors.red, fontSize: 12),
+                ),
+              ),
+            ],
             if (selectedGoal?.deadline != null) ...[
               const SizedBox(height: 6),
               Text(
