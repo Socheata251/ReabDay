@@ -17,11 +17,60 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late DateTime? deadline = widget.goal?.deadline;
   String? error;
 
+  String formatDeadline(DateTime date) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    int hour = date.hour % 12;
+    if (hour == 0) hour = 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+    return '${months[date.month - 1]} ${date.day}, ${date.year} • $hour:$minute $period';
+  }
+
   Future<void> pickDeadline() async {
-    final date = await showDatePicker(context: context,
-        initialDate: deadline ?? DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    DateTime startDate = deadline ?? now.add(const Duration(days: 1));
+    if (startDate.isBefore(today)) {
+      startDate = today;
+    }
+
+    final date = await showDatePicker(
+      context: context,
+      initialDate: startDate,
+      firstDate: today,
+      lastDate: DateTime(2100),
+    );
     if (date == null || !mounted) return;
-    setState(() => deadline = DateTime(date.year, date.month, date.day, 23, 59));
+
+    final initialTime = deadline != null
+        ? TimeOfDay.fromDateTime(deadline!)
+        : const TimeOfDay(hour: 23, minute: 59);
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+    );
+    if (pickedTime == null || !mounted) return;
+
+    final combined = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    if (combined.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Goal deadline cannot be before now')),
+      );
+      return;
+    }
+
+    setState(() => deadline = combined);
   }
 
   @override
@@ -34,6 +83,12 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   void save() {
     if (title.text.trim().isEmpty) {
       setState(() => error = 'Title cannot be empty');
+      return;
+    }
+    if (deadline != null && deadline!.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Goal deadline cannot be before now')),
+      );
       return;
     }
     if (widget.goal == null) {
@@ -67,7 +122,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
         TextField(controller: title, decoration: InputDecoration(labelText: 'Title', errorText: error)),
         TextField(controller: note, decoration: const InputDecoration(labelText: 'Note (optional)')),
         ListTile(
-          title: Text(deadline == null ? 'Goal deadline (optional)' : deadline.toString().substring(0, 10)),
+          title: Text(deadline == null ? 'Goal deadline (optional)' : formatDeadline(deadline!)),
           onTap: pickDeadline,
           trailing: IconButton(icon: const Icon(Icons.clear), onPressed: () => setState(() => deadline = null)),
         ),

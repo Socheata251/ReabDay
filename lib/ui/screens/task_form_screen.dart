@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../model/goal.dart';
 import '../../model/task.dart';
 import '../../service/goal_service.dart';
 import '../../service/task_service.dart';
@@ -67,34 +68,133 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     return 'No repeat';
   }
 
-  Future<void> pickDeadline() async {
-    DateTime startDate = DateTime.now().add(const Duration(days: 1));
-    if (selectedDeadline != null) {
-      startDate = selectedDeadline!;
+  @override
+  void dispose() {
+    titleController.dispose();
+    super.dispose();
+  }
+
+  Goal? get selectedGoal {
+    for (final goal in widget.goals.goals) {
+      if (goal.id == selectedGoalId) {
+        return goal;
+      }
     }
-    final picked = await showDatePicker(
+    return null;
+  }
+
+  String formatDeadline(DateTime date) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    int hour = date.hour % 12;
+    if (hour == 0) hour = 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final period = date.hour >= 12 ? 'PM' : 'AM';
+    return '${months[date.month - 1]} ${date.day}, ${date.year} • $hour:$minute $period';
+  }
+
+  Future<void> pickDeadline() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final goalDeadline = selectedGoal?.deadline;
+
+    if (goalDeadline != null && goalDeadline.isBefore(now)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The selected goal deadline has already passed'),
+        ),
+      );
+      return;
+    }
+
+    final maxDate = goalDeadline != null
+        ? DateTime(goalDeadline.year, goalDeadline.month, goalDeadline.day)
+        : DateTime(2030);
+
+    DateTime startDate = selectedDeadline ?? now.add(const Duration(days: 1));
+    if (startDate.isBefore(today)) {
+      startDate = today;
+    }
+    if (startDate.isAfter(maxDate)) {
+      startDate = maxDate;
+    }
+
+    final pickedDate = await showDatePicker(
       context: context,
       initialDate: startDate,
-      firstDate: DateTime(2025),
-      lastDate: DateTime(2030),
+      firstDate: today,
+      lastDate: maxDate,
     );
-    if (picked != null) {
-      setState(() {
-        selectedDeadline = DateTime(
-          picked.year,
-          picked.month,
-          picked.day,
-          23,
-          59,
-        );
-      });
+    if (pickedDate == null || !mounted) return;
+
+    final initialTime = selectedDeadline != null
+        ? TimeOfDay.fromDateTime(selectedDeadline!)
+        : TimeOfDay.fromDateTime(now.add(const Duration(hours: 1)));
+
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+    );
+    if (pickedTime == null || !mounted) return;
+
+    final combined = DateTime(
+      pickedDate.year,
+      pickedDate.month,
+      pickedDate.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    if (combined.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Task deadline cannot be before now')),
+      );
+      return;
     }
+
+    if (goalDeadline != null && combined.isAfter(goalDeadline)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})',
+          ),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      selectedDeadline = combined;
+    });
   }
 
   void saveTask() {
     if (titleController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Task title cannot be empty')),
+      );
+      return;
+    }
+
+    if (selectedDeadline != null && selectedDeadline!.isBefore(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Task deadline cannot be before now')),
+      );
+      return;
+    }
+
+    final goalDeadline = selectedGoal?.deadline;
+    if (selectedDeadline != null &&
+        goalDeadline != null &&
+        selectedDeadline!.isAfter(goalDeadline)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Task deadline cannot be later than goal deadline (${formatDeadline(goalDeadline)})',
+          ),
+        ),
       );
       return;
     }
@@ -159,10 +259,9 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
       );
     }
 
-    String deadlineLabel = 'Pick Deadline (Optional)';
+    String deadlineLabel = 'Pick Deadline & Time (Optional)';
     if (selectedDeadline != null) {
-      deadlineLabel =
-          '${selectedDeadline!.year}-${selectedDeadline!.month}-${selectedDeadline!.day}';
+      deadlineLabel = formatDeadline(selectedDeadline!);
     }
 
     return Scaffold(
@@ -292,6 +391,13 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 ],
               ],
             ),
+            if (selectedGoal?.deadline != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'Goal deadline: ${formatDeadline(selectedGoal!.deadline!)}',
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
             const Spacer(),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
