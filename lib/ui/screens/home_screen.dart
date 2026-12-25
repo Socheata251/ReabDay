@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../model/task.dart';
 import '../../service/goal_service.dart';
 import '../../service/task_service.dart';
-import '../theme/app_theme.dart';
 import '../widgets/task_grid.dart';
 import 'task_form_screen.dart';
 
@@ -27,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     List<Task> result = [];
 
     for (final task in widget.tasks.tasks) {
+      
       if (selectedFilter == 'All') {
         result.add(task);
       } else if (selectedFilter == 'Late') {
@@ -101,9 +101,35 @@ class _HomeScreenState extends State<HomeScreen> {
     final filterNames = ['All', 'Late', 'Today', 'Later'];
 
     return Scaffold(
-      backgroundColor: AppColors.bgPink,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFCE4EC),
+        elevation: 0,
+        title: const Text(
+          'ReabDay',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFFAD1457),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text(
+                '${now.day}/${now.month}/${now.year}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFFAD1457),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.softPink,
+        backgroundColor: const Color(0xFFF48FB1),
         foregroundColor: Colors.white,
         onPressed: openAddTask,
         child: const Icon(Icons.add),
@@ -116,27 +142,6 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'ReabDay',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.darkPink,
-                  ),
-                ),
-                Text(
-                  '${now.day}/${now.month}/${now.year}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: AppColors.darkPink,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
                 for (final name in filterNames)
                   ElevatedButton(
                     onPressed: () {
@@ -146,11 +151,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: selectedFilter == name
-                          ? AppColors.softPink
+                          ? const Color(0xFFF48FB1)
                           : Colors.white,
                       foregroundColor: selectedFilter == name
                           ? Colors.white
-                          : AppColors.darkPink,
+                          : const Color(0xFFAD1457),
                     ),
                     child: Text(name),
                   ),

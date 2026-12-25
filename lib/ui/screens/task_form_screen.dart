@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../model/task.dart';
 import '../../service/goal_service.dart';
 import '../../service/task_service.dart';
-import '../theme/app_theme.dart';
 
 class TaskFormScreen extends StatefulWidget {
   final GoalService goals;
@@ -164,10 +163,10 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.bgPink,
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: AppColors.bgPink,
-        foregroundColor: AppColors.darkPink,
+        backgroundColor: const Color(0xFFFCE4EC),
+        foregroundColor: const Color(0xFFAD1457),
         elevation: 0,
         title: Text(
           isEdit ? 'Edit Task' : 'New Task',
@@ -265,8 +264,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
                 Expanded(
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.darkPink,
-                      side: const BorderSide(color: AppColors.softPink),
+                      foregroundColor: const Color(0xFFAD1457),
+                      side: const BorderSide(color: Color(0xFFF48FB1)),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -293,7 +292,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
             const Spacer(),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.softPink,
+                backgroundColor: const Color(0xFFF48FB1),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(

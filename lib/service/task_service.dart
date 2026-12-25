@@ -64,11 +64,10 @@ class TaskService {
       repeat: repeat,
     );
     if (deadline != null && reminderService != null) {
-      final reminder = reminderService!.createReminder(
-        taskId: task.id,
-        time: deadline,
-      );
-      task.reminderId = reminder.id;
+      final added = reminderService!.scheduleFor(task.id, deadline);
+      if (added.isNotEmpty) {
+        task.reminderId = added.first.id;
+      }
     }
 
     goal.tasks.add(task);
@@ -89,13 +88,6 @@ class TaskService {
     throw Exception('Task not found: $taskId');
   }
 
-  List<Task> getTasksByGoal (String goalId) {
-
-    final goal = goalService.getGoal(goalId);
-
-
-    return goal.tasks;
-  }
 
   Task updateTask({
     required String taskId,
@@ -127,12 +119,12 @@ class TaskService {
     } else if (deadline != null) {
       task.deadline = deadline;
       if (reminderService != null && !task.isDone) {
-        reminderService!.deleteReminderByTaskId(task.id);
-        final reminder = reminderService!.createReminder(
-          taskId: task.id,
-          time: deadline,
-        );
-        task.reminderId = reminder.id;
+        final added = reminderService!.scheduleFor(task.id, deadline);
+        if (added.isNotEmpty) {
+          task.reminderId = added.first.id;
+        } else {
+          task.reminderId = null;
+        }
       }
     }
     return task;
@@ -147,11 +139,10 @@ class TaskService {
         reminderService!.deleteReminderByTaskId(task.id);
         task.reminderId = null;
       } else if (task.deadline != null) {
-        final reminder = reminderService!.createReminder(
-          taskId: task.id,
-          time: task.deadline!,
-        );
-        task.reminderId = reminder.id;
+        final added = reminderService!.scheduleFor(task.id, task.deadline!);
+        if (added.isNotEmpty) {
+          task.reminderId = added.first.id;
+        }
       }
     }
 
