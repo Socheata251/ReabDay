@@ -5,7 +5,6 @@ import 'service/reminder_service.dart';
 import 'service/task_service.dart';
 import 'ui/screens/goals_screen.dart';
 import 'ui/screens/home_screen.dart';
-import 'ui/screens/schedule_screen.dart';
 import 'ui/screens/splash_screen.dart';
 import 'ui/theme/app_theme.dart';
 
@@ -26,7 +25,6 @@ class _ReabDayAppState extends State<ReabDayApp> {
 
   Widget currentScreen() {
     if (tab == 1) return GoalsScreen(goals: goals, tasks: tasks);
-    if (tab == 2) return ScheduleScreen(goals: goals, tasks: tasks);
     return HomeScreen(goals: goals, tasks: tasks);
   }
 
@@ -40,10 +38,6 @@ class _ReabDayAppState extends State<ReabDayApp> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
           NavigationDestination(icon: Icon(Icons.flag), label: 'Goals'),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month),
-            label: 'Schedule',
-          ),
         ],
       ),
     );

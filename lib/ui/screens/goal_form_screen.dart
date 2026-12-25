@@ -6,6 +6,7 @@ class GoalFormScreen extends StatefulWidget {
   final GoalService goals;
   final Goal? goal;
   const GoalFormScreen({super.key, required this.goals, this.goal});
+
   @override
   State<GoalFormScreen> createState() => _GoalFormScreenState();
 }
@@ -101,24 +102,59 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       });
       return;
     }
+
+    
+    final newDeadline = deadline;
+    if (newDeadline != null && newDeadline != widget.goal?.deadline) {
+      if (newDeadline.isBefore(DateTime.now())) {
+        showMessage('Goal deadline cannot be before now');
+        return;
+      }
+      final conflict = widget.goal?.tasks.any((t) =>
+              !t.isDone &&
+              t.deadline != null &&
+              t.deadline!.isAfter(newDeadline)) ??
+          false;
+      if (conflict) {
+        showMessage('Some tasks end after this date. Change them first.');
+        return;
+      }
+    }
+
     if (widget.goal == null) {
-      widget.goals.createGoal(title: title.text, note: note.text, category: category, deadline: deadline);
+      widget.goals.createGoal(
+          title: title.text,
+          note: note.text,
+          category: category,
+          deadline: deadline);
     } else {
-      widget.goals.updateGoal(widget.goal!.id, title: title.text, note: note.text,
-          category: category, deadline: deadline, clearDeadline: deadline == null);
+      widget.goals.updateGoal(widget.goal!.id,
+          title: title.text,
+          note: note.text,
+          category: category,
+          deadline: deadline,
+          clearDeadline: deadline == null);
     }
     Navigator.pop(context);
   }
 
   Future<void> delete() async {
-    final yes = await showDialog<bool>(context: context, builder: (c) => AlertDialog(
-      title: const Text('Delete this goal?'),
-      content: const Text('Its tasks will be deleted too.'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
-      ],
-    ));
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete this goal?'),
+        content: const Text(
+            'The goal and all its tasks and reminders will be deleted. This cannot be undone.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Cancel')),
+          TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Delete')),
+        ],
+      ),
+    );
     if (yes != true || !mounted) return;
     widget.goals.deleteGoal(widget.goal!.id);
     Navigator.pop(context);
