@@ -17,11 +17,7 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   late Category category = widget.goal?.category ?? Category.study;
   late DateTime? deadline = widget.goal?.deadline;
   String? error;
-
-  void showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
-  }
+  String? deadlineError;
 
   String formatDeadline(DateTime date) {
     const months = [
@@ -39,7 +35,9 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     DateTime startDate = deadline ?? now.add(const Duration(days: 1));
-    if (startDate.isBefore(today)) startDate = today;
+    if (startDate.isBefore(today)) {
+      startDate = today;
+    }
 
     final date = await showDatePicker(
       context: context,
@@ -49,21 +47,34 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
     );
     if (date == null || !mounted) return;
 
-    final time = await showTimePicker(
-      context: context,
-      initialTime: deadline != null
-          ? TimeOfDay.fromDateTime(deadline!)
-          : const TimeOfDay(hour: 23, minute: 59),
-    );
-    if (time == null || !mounted) return;
+    final initialTime = deadline != null
+        ? TimeOfDay.fromDateTime(deadline!)
+        : const TimeOfDay(hour: 23, minute: 59);
 
-    final picked =
-        DateTime(date.year, date.month, date.day, time.hour, time.minute);
-    if (picked.isBefore(DateTime.now())) {
-      showMessage('Goal deadline cannot be before now');
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: initialTime,
+      initialEntryMode: TimePickerEntryMode.inputOnly,
+    );
+    if (pickedTime == null || !mounted) return;
+
+    final combined = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      pickedTime.hour,
+      pickedTime.minute,
+    );
+
+    if (combined.isBefore(DateTime.now())) {
+      setState(() => deadlineError = 'Goal deadline cannot be before now');
       return;
     }
-    setState(() => deadline = picked);
+
+    setState(() {
+      deadline = combined;
+      deadlineError = null;
+    });
   }
 
   @override
@@ -74,8 +85,21 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   }
 
   void save() {
+    String? nextTitleError;
+    String? nextDeadlineError;
+
     if (title.text.trim().isEmpty) {
-      setState(() => error = 'Title cannot be empty');
+      nextTitleError = 'Title cannot be empty';
+    }
+    if (deadline != null && deadline!.isBefore(DateTime.now())) {
+      nextDeadlineError = 'Goal deadline cannot be before now';
+    }
+
+    if (nextTitleError != null || nextDeadlineError != null) {
+      setState(() {
+        error = nextTitleError;
+        deadlineError = nextDeadlineError;
+      });
       return;
     }
 
@@ -139,42 +163,48 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-          title: Text(widget.goal == null ? 'Add Goal' : 'Edit Goal')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-              controller: title,
-              decoration:
-                  InputDecoration(labelText: 'Title', errorText: error)),
-          TextField(
-              controller: note,
-              decoration:
-                  const InputDecoration(labelText: 'Note (optional)')),
-          ListTile(
-            title: Text(deadline == null
-                ? 'Goal deadline (optional)'
-                : formatDeadline(deadline!)),
-            onTap: pickDeadline,
-            trailing: IconButton(
-                icon: const Icon(Icons.clear),
-                onPressed: () => setState(() => deadline = null)),
+      appBar: AppBar(title: Text(widget.goal == null ? 'Add Goal' : 'Edit Goal')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        TextField(
+          controller: title,
+          onChanged: (_) {
+            if (error != null) setState(() => error = null);
+          },
+          decoration: InputDecoration(
+            labelText: 'Title',
+            errorText: error,
+            errorStyle: const TextStyle(color: Colors.red),
           ),
-          SegmentedButton<Category>(
-            segments: [
-              for (final c in Category.values)
-                ButtonSegment(value: c, label: Text(c.name))
-            ],
-            selected: {category},
-            onSelectionChanged: (s) => setState(() => category = s.first),
+        ),
+        TextField(controller: note, decoration: const InputDecoration(labelText: 'Note (optional)')),
+        ListTile(
+          title: Text(deadline == null ? 'Goal deadline (optional)' : formatDeadline(deadline!)),
+          onTap: pickDeadline,
+          trailing: IconButton(
+            icon: const Icon(Icons.clear),
+            onPressed: () => setState(() {
+              deadline = null;
+              deadlineError = null;
+            }),
           ),
-          const SizedBox(height: 24),
-          FilledButton(onPressed: save, child: const Text('Save Goal')),
-          if (widget.goal != null)
-            TextButton(onPressed: delete, child: const Text('Delete Goal')),
-        ],
-      ),
+        ),
+        if (deadlineError != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 16, bottom: 8),
+            child: Text(
+              deadlineError!,
+              style: const TextStyle(color: Colors.red, fontSize: 12),
+            ),
+          ),
+        SegmentedButton<Category>(
+          segments: [for (final c in Category.values) ButtonSegment(value: c, label: Text(c.name))],
+          selected: {category},
+          onSelectionChanged: (s) => setState(() => category = s.first),
+        ),
+        const SizedBox(height: 24),
+        FilledButton(onPressed: save, child: const Text('Save Goal')),
+        if (widget.goal != null) TextButton(onPressed: delete, child: const Text('Delete Goal')),
+      ]),
     );
   }
 }
