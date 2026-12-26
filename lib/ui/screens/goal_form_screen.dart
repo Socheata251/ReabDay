@@ -103,20 +103,16 @@ class _GoalFormScreenState extends State<GoalFormScreen> {
       return;
     }
 
-    
     final newDeadline = deadline;
     if (newDeadline != null && newDeadline != widget.goal?.deadline) {
-      if (newDeadline.isBefore(DateTime.now())) {
-        showMessage('Goal deadline cannot be before now');
-        return;
-      }
       final conflict = widget.goal?.tasks.any((t) =>
               !t.isDone &&
               t.deadline != null &&
               t.deadline!.isAfter(newDeadline)) ??
           false;
       if (conflict) {
-        showMessage('Some tasks end after this date. Change them first.');
+        setState(() => deadlineError =
+            'Some tasks end after this date. Change them first.');
         return;
       }
     }

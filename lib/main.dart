@@ -35,9 +35,15 @@ class _ReabDayAppState extends State<ReabDayApp> {
         backgroundColor: Colors.white,
         selectedIndex: tab,
         onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.flag), label: 'Goals'),
+        destinations: [
+          NavigationDestination(
+            icon: Image.asset('assets/images/home.png', width: 28, height: 28),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Image.asset('assets/images/goals.png', width: 28, height: 28),
+            label: 'Goals',
+          ),
         ],
       ),
     );
