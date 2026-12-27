@@ -21,6 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String selectedFilter = 'All';
+  String? addTaskError;
 
   List<Task> getFilteredTasks(DateTime now) {
     final urgentTasks = widget.tasks.getUrgentTasks();
@@ -79,7 +80,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void openAddTask() {
     if (widget.goals.goals.isEmpty) {
+      setState(() {
+        addTaskError = 'You need to create a goal first';
+      });
       return;
+    }
+    if (addTaskError != null) {
+      setState(() {
+        addTaskError = null;
+      });
     }
     Navigator.push(
       context,
@@ -114,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     final filteredTasks = getFilteredTasks(now);
     final filterNames = ['All', 'Late', 'Today', 'Later'];
+    final showNoGoalError = addTaskError != null && widget.goals.goals.isEmpty;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -143,11 +153,28 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFFF48FB1),
-        foregroundColor: Colors.white,
-        onPressed: openAddTask,
-        child: const Icon(Icons.add),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            backgroundColor: const Color(0xFFF48FB1),
+            foregroundColor: Colors.white,
+            onPressed: openAddTask,
+            child: const Icon(Icons.add),
+          ),
+          if (showNoGoalError) ...[
+            const SizedBox(height: 6),
+            Text(
+              addTaskError!,
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
