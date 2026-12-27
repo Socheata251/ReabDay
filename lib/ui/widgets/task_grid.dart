@@ -116,13 +116,7 @@ class TaskGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (tasks.isEmpty) {
-      return Center(
-        child: Text(
-          'No tasks yet.\nTap + to add one!',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 15, color: Colors.pink.shade300),
-        ),
-      );
+      return const Center(child: Text('No tasks yet. Tap + to add one.'));
     }
 
     return ListView.builder(
