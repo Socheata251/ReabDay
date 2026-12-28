@@ -15,6 +15,8 @@ class GoalsScreen extends StatefulWidget {
 }
 
 class _GoalsScreenState extends State<GoalsScreen> {
+  Category? selectedCategory; // null = All
+
   Future<void> openForm() async {
     await Navigator.push(context,
         MaterialPageRoute(builder: (_) => GoalFormScreen(goals: widget.goals)));
@@ -89,8 +91,25 @@ class _GoalsScreenState extends State<GoalsScreen> {
     );
   }
 
+  Widget filterButton(String label, Category? category) {
+    final selected = selectedCategory == category;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ElevatedButton(
+        onPressed: () => setState(() => selectedCategory = category),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: selected ? const Color(0xFFF48FB1) : Colors.white,
+          foregroundColor: selected ? Colors.white : const Color(0xFFAD1457),
+        ),
+        child: Text(label),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final shownGoals = widget.goals.goalsByCategory(selectedCategory);
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -101,14 +120,31 @@ class _GoalsScreenState extends State<GoalsScreen> {
           IconButton(onPressed: openForm, icon: const Icon(Icons.add)),
         ],
       ),
-      body: widget.goals.goals.isEmpty
-          ? const Center(child: Text('No goals yet. Tap + to add one.'))
-          : ListView(
-              padding: const EdgeInsets.all(16),
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Row(
               children: [
-                for (final goal in widget.goals.goals) goalCard(goal),
+                filterButton('All', null),
+                for (final c in Category.values)
+                  filterButton(c.name[0].toUpperCase() + c.name.substring(1), c),
               ],
             ),
+          ),
+          Expanded(
+            child: shownGoals.isEmpty
+                ? const Center(child: Text('No goals yet. Tap + to add one.'))
+                : ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      for (final goal in shownGoals) goalCard(goal),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

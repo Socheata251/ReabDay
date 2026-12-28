@@ -13,6 +13,12 @@ class GoalService {
 
   List<Goal> get goals => List.unmodifiable(_goals);
 
+  // null means all categories
+  List<Goal> goalsByCategory(Category? category) {
+    if (category == null) return goals;
+    return goals.where((g) => g.category == category).toList();
+  }
+
   Goal updateGoal(
     String goalId, {
     String? title,
@@ -82,7 +88,6 @@ class GoalService {
     _goals.remove(goal);
   }
 
-  // for teacher commend add task that have to do
   Task? nextTask(String goalId) {
     Task? next;
     for (final task in getGoal(goalId).tasks) {
@@ -102,7 +107,7 @@ class GoalService {
     return a.priority.index < b.priority.index; 
   }
 
-  // A simple plan based on tasks left and time left.
+  //  based on tasks left and time left.
   String suggestion(String goalId) {
     final goal = getGoal(goalId);
     if (goal.totalTasks == 0) return 'Add small tasks to start this goal.';

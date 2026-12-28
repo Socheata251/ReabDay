@@ -1,6 +1,7 @@
+import 'category.dart';
 import 'task.dart';
 
-enum Category { study, personal }
+export 'category.dart';
 
 class Goal {
   final String id;
