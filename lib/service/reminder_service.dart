@@ -9,8 +9,6 @@ class ReminderService {
 
   List<Reminder> get reminders => List.unmodifiable(_reminders);
 
-  List<Reminder> getAllReminders() => reminders;
-
   // remind 1 day and 1 h
   List<Reminder> scheduleFor(String id, DateTime deadline) {
     deleteReminderByTaskId(id); //remove
@@ -46,44 +44,6 @@ class ReminderService {
     );
     _reminders.add(reminder);
     return reminder;
-  }
-
-  Reminder getReminder(String reminderId) {
-    for (final reminder in _reminders) {
-      if (reminder.id == reminderId) {
-        return reminder;
-      }
-    }
-    throw Exception('Reminder not found: $reminderId');
-  }
-
-  Reminder? getReminderByTaskId(String taskId) {
-    for (final reminder in _reminders) {
-      if (reminder.taskId == taskId) {
-        return reminder;
-      }
-    }
-    return null;
-  }
-
-  Reminder updateReminder(String reminderId, DateTime newTime) {
-    for (int i = 0; i < _reminders.length; i++) {
-      if (_reminders[i].id == reminderId) {
-        final updated = Reminder(
-          id: reminderId,
-          taskId: _reminders[i].taskId,
-          time: newTime,
-        );
-        _reminders[i] = updated;
-        return updated;
-      }
-    }
-    throw Exception('Reminder not found: $reminderId');
-  }
-
-  void deleteReminder(String reminderId) {
-    final reminder = getReminder(reminderId);
-    _reminders.remove(reminder);
   }
 
   void deleteReminderByTaskId(String taskId) {
